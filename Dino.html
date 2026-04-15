@@ -1,0 +1,860 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flappy Hamster — Advanced</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    #screen {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      font-size: 32px;
+    }
+
+    .menu button {
+      font-size: 24px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    #game-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: none;
+      overflow: hidden;
+    }
+
+    #ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 6px;
+      background: #444;
+    }
+
+    #dino {
+      position: absolute;
+      left: 50px;
+      bottom: 50vh;
+      width: 60px;
+      height: 60px;
+      font-size: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .seed {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #score {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 28px;
+      color: #fff;
+    }
+
+    #message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 32px;
+      color: #fff;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    #restart-btn {
+      position: absolute;
+      top: 60%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 24px;
+      font-size: 24px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      display: none;
+    }
+
+    #home-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 8px 18px;
+      font-size: 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    #character-select,
+    #level-select,
+    #color-select,
+    #editor-screen {
+      display: none;
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 80px);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .emoji-option {
+      font-size: 48px;
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 10px;
+      background: #222;
+      text-align: center;
+    }
+
+    .emoji-option:hover {
+      background: #444;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 120px);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .level-btn {
+      font-size: 24px;
+      padding: 15px;
+      background: #222;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .level-btn:hover {
+      background: #444;
+    }
+
+    #color-picker {
+      width: 200px;
+      height: 60px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* --------- EDITOR SCREEN --------- */
+
+    #editor-screen {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: none;
+      background: #111;
+      padding: 20px;
+    }
+
+    #editor-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      height: 100%;
+      gap: 20px;
+    }
+
+    #editor-left {
+      background: #222;
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 16px;
+      overflow-y: auto;
+    }
+
+    #editor-left label {
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    #editor-left input,
+    #editor-left select {
+      width: 100%;
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      margin-top: 2px;
+    }
+
+    #editor-right {
+      background: #222;
+      border-radius: 10px;
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #editor-preview {
+      position: relative;
+      width: 100%;
+      height: calc(100% - 80px);
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #editor-preview-dino {
+      position: absolute;
+      left: 40px;
+      bottom: 50%;
+      transform: translateY(50%);
+      font-size: 48px;
+    }
+
+    #editor-preview-ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 6px;
+      background: #444;
+    }
+
+    #editor-buttons {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #editor-slots {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .slot-btn {
+      font-size: 14px;
+      padding: 6px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #333;
+    }
+
+    .slot-btn:hover {
+      background: #555;
+    }
+
+  </style>
+</head>
+<body>
+
+<div id="screen">
+
+  <!-- MAIN MENU -->
+  <div id="main-menu" class="menu">
+    <div style="font-size:48px;">🐹 Flappy Hamster</div>
+    <button onclick="openCharacterSelect()">Choose Character</button>
+    <button onclick="openLevelSelect()">Levels</button>
+    <button onclick="openColorSelect()">Background Color</button>
+    <button onclick="openEditor()">Create Your Own Levels</button>
+    <button onclick="startGame()">Play</button>
+  </div>
+
+  <!-- CHARACTER SELECT -->
+  <div id="character-select" class="menu">
+    <div>Select Your Character</div>
+    <div class="emoji-grid">
+      <div class="emoji-option" onclick="chooseCharacter('🐹')">🐹</div>
+      <div class="emoji-option" onclick="chooseCharacter('🐰')">🐰</div>
+      <div class="emoji-option" onclick="chooseCharacter('🐱')">🐱</div>
+      <div class="emoji-option" onclick="chooseCharacter('🐵')">🐵</div>
+      <div class="emoji-option" onclick="chooseCharacter('🐸')">🐸</div>
+      <div class="emoji-option" onclick="chooseCharacter('🐼')">🐼</div>
+      <div class="emoji-option" onclick="chooseCharacter('🐻')">🐻</div>
+      <div class="emoji-option" onclick="chooseCharacter('🐶')">🐶</div>
+      <div class="emoji-option" onclick="chooseCharacter('🐯')">🐯</div>
+      <div class="emoji-option" onclick="chooseCharacter('🦊')">🦊</div>
+    </div>
+    <button onclick="backToMenu()">Back</button>
+  </div>
+
+  <!-- LEVEL SELECT -->
+  <div id="level-select" class="menu">
+    <div>Select Level</div>
+    <div class="level-grid">
+      <div class="level-btn" onclick="chooseLevel(1)">1</div>
+      <div class="level-btn" onclick="chooseLevel(2)">2</div>
+      <div class="level-btn" onclick="chooseLevel(3)">3</div>
+      <div class="level-btn" onclick="chooseLevel(4)">4</div>
+      <div class="level-btn" onclick="chooseLevel(5)">5</div>
+      <div class="level-btn" onclick="chooseLevel(6)">6</div>
+      <div class="level-btn" onclick="chooseLevel(7)">7</div>
+      <div class="level-btn" onclick="chooseLevel(8)">8</div>
+      <div class="level-btn" onclick="chooseLevel(9)">9</div>
+      <div class="level-btn" onclick="chooseLevel(10)">10</div>
+    </div>
+    <button onclick="backToMenu()">Back</button>
+  </div>
+
+  <!-- COLOR SELECT -->
+  <div id="color-select" class="menu">
+    <div>Choose Background Color</div>
+    <input type="color" id="color-picker" onchange="setBackgroundColor(this.value)">
+    <button onclick="backToMenu()">Back</button>
+  </div>
+
+  <!-- EDITOR SCREEN -->
+  <div id="editor-screen">
+    <button id="home-btn" onclick="goHomeFromEditor()">Home</button>
+    <div id="editor-layout">
+      <div id="editor-left">
+        <h2>Level Editor</h2>
+
+        <label>Character Emoji</label>
+        <input id="ed-emoji" type="text" value="🐹" maxlength="2">
+
+        <label>Seed Type (emoji)</label>
+        <input id="ed-seed-type" type="text" value="🌰" maxlength="2">
+
+        <label>Background Color</label>
+        <input id="ed-bg" type="color" value="#000000">
+
+        <label>Speed (1–20)</label>
+        <input id="ed-speed" type="number" min="1" max="20" value="5">
+
+        <label>Spawn Rate ms (200–2000)</label>
+        <input id="ed-spawn" type="number" min="200" max="2000" value="800">
+
+        <label>Gravity (-2 to 0)</label>
+        <input id="ed-gravity" type="number" step="0.1" min="-2" max="0" value="-0.5">
+
+        <label>Flap Strength (1–30)</label>
+        <input id="ed-flap" type="number" min="1" max="30" value="10">
+
+        <label>Seed Size px (20–80)</label>
+        <input id="ed-seed-size" type="number" min="20" max="80" value="40">
+
+        <label>Seeds per Spawn (1–5)</label>
+        <input id="ed-seeds-per" type="number" min="1" max="5" value="1">
+
+        <label>Movement Pattern</label>
+        <select id="ed-pattern">
+          <option value="straight">Straight</option>
+          <option value="wave">Wave</option>
+        </select>
+
+        <label>Hamster Size px (40–100)</label>
+        <input id="ed-ham-size" type="number" min="40" max="100" value="60">
+
+        <label>Ground Height px (0–80)</label>
+        <input id="ed-ground-height" type="number" min="0" max="80" value="6">
+
+        <h3>Save / Load Slot</h3>
+        <label>Selected Slot (1–10)</label>
+        <input id="ed-slot" type="number" min="1" max="10" value="1">
+
+        <div id="editor-buttons">
+          <button onclick="saveCurrentToSlot()">Save to Slot</button>
+          <button onclick="loadFromSlot()">Load Slot</button>
+          <button onclick="playFromEditor()">Save & Play</button>
+          <button onclick="backToMenuFromEditor()">Back</button>
+        </div>
+
+        <div id="editor-slots">
+          <button class="slot-btn" onclick="quickLoadSlot(1)">Slot 1</button>
+          <button class="slot-btn" onclick="quickLoadSlot(2)">Slot 2</button>
+          <button class="slot-btn" onclick="quickLoadSlot(3)">Slot 3</button>
+          <button class="slot-btn" onclick="quickLoadSlot(4)">Slot 4</button>
+          <button class="slot-btn" onclick="quickLoadSlot(5)">Slot 5</button>
+          <button class="slot-btn" onclick="quickLoadSlot(6)">Slot 6</button>
+          <button class="slot-btn" onclick="quickLoadSlot(7)">Slot 7</button>
+          <button class="slot-btn" onclick="quickLoadSlot(8)">Slot 8</button>
+          <button class="slot-btn" onclick="quickLoadSlot(9)">Slot 9</button>
+          <button class="slot-btn" onclick="quickLoadSlot(10)">Slot 10</button>
+        </div>
+      </div>
+
+      <div id="editor-right">
+        <h2>Preview</h2>
+        <div id="editor-preview">
+          <div id="editor-preview-dino">🐹</div>
+          <div id="editor-preview-ground"></div>
+        </div>
+        <p style="margin-top:10px;font-size:14px;">
+          This preview shows your character, background color, hamster size, and ground height.
+          Movement and seeds will use these settings when you press "Save & Play".
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-container">
+    <button id="home-btn" onclick="goHomeFromGame()">Home</button>
+    <div id="ground"></div>
+    <div id="dino">🐹</div>
+    <div id="score">0</div>
+    <div id="message"></div>
+    <button id="restart-btn" onclick="restartGame()">Restart</button>
+  </div>
+
+</div>
+
+<script>
+  /* ---------- GLOBAL STATE ---------- */
+
+  let chosenEmoji = "🐹";
+  let chosenLevel = 1;
+  let backgroundColor = "#000";
+
+  const mainMenu = document.getElementById("main-menu");
+  const charMenu = document.getElementById("character-select");
+  const levelMenu = document.getElementById("level-select");
+  const colorMenu = document.getElementById("color-select");
+  const editorScreen = document.getElementById("editor-screen");
+  const game = document.getElementById("game-container");
+
+  function hideAllMenus() {
+    mainMenu.style.display = "none";
+    charMenu.style.display = "none";
+    levelMenu.style.display = "none";
+    colorMenu.style.display = "none";
+    editorScreen.style.display = "none";
+    game.style.display = "none";
+  }
+
+  function backToMenu() {
+    hideAllMenus();
+    mainMenu.style.display = "flex";
+  }
+
+  function openCharacterSelect() {
+    hideAllMenus();
+    charMenu.style.display = "flex";
+  }
+
+  function openLevelSelect() {
+    hideAllMenus();
+    levelMenu.style.display = "flex";
+  }
+
+  function openColorSelect() {
+    hideAllMenus();
+    colorMenu.style.display = "flex";
+  }
+
+  function openEditor() {
+    hideAllMenus();
+    editorScreen.style.display = "block";
+    updateEditorPreview();
+  }
+
+  function goHomeFromGame() {
+    stopGame();
+    backToMenu();
+  }
+
+  function goHomeFromEditor() {
+    backToMenu();
+  }
+
+  function backToMenuFromEditor() {
+    hideAllMenus();
+    mainMenu.style.display = "flex";
+  }
+
+  function chooseCharacter(emoji) {
+    chosenEmoji = emoji;
+    document.getElementById("dino").textContent = emoji;
+    document.getElementById("editor-preview-dino").textContent = emoji;
+    backToMenu();
+  }
+
+  function chooseLevel(level) {
+    chosenLevel = level;
+    backToMenu();
+  }
+
+  function setBackgroundColor(color) {
+    backgroundColor = color;
+    game.style.background = color;
+  }
+
+  /* ---------- GAME LOGIC ---------- */
+
+  const dino = document.getElementById("dino");
+  const scoreEl = document.getElementById("score");
+  const messageEl = document.getElementById("message");
+  const restartBtn = document.getElementById("restart-btn");
+  const groundEl = document.getElementById("ground");
+
+  let velocityY = 0;
+  let gravity = -0.5;
+  let flapStrength = 10;
+
+  let dinoY = window.innerHeight / 2;
+  let speed = 4;
+  let score = 0;
+  let started = false;
+  let isGameOver = false;
+
+  let seeds = [];
+  let seedInterval;
+  let seedType = "🌰";
+  let seedSize = 40;
+  let seedsPerSpawn = 1;
+  let movementPattern = "straight";
+  let hamSize = 60;
+  let groundHeight = 6;
+  let wavePhase = 0;
+
+  const levelSettings = {
+    1: { speed: 3, spawn: 900 },
+    2: { speed: 4, spawn: 850 },
+    3: { speed: 5, spawn: 800 },
+    4: { speed: 6, spawn: 750 },
+    5: { speed: 7, spawn: 700 },
+    6: { speed: 8, spawn: 650 },
+    7: { speed: 9, spawn: 600 },
+    8: { speed: 10, spawn: 550 },
+    9: { speed: 11, spawn: 500 },
+    10: { speed: 12, spawn: 450 }
+  };
+
+  function startGame() {
+    hideAllMenus();
+    game.style.display = "block";
+    loadBuiltInLevelSettings();
+    resetGame();
+  }
+
+  function loadBuiltInLevelSettings() {
+    const s = levelSettings[chosenLevel];
+    speed = s.speed;
+    seedType = "🌰";
+    seedSize = 40;
+    seedsPerSpawn = 1;
+    movementPattern = "straight";
+    gravity = -0.5;
+    flapStrength = 10;
+    hamSize = 60;
+    groundHeight = 6;
+    backgroundColor = backgroundColor || "#000";
+  }
+
+  function applyCurrentSettingsToGame() {
+    dino.textContent = chosenEmoji;
+    dino.style.width = hamSize + "px";
+    dino.style.height = hamSize + "px";
+    dino.style.fontSize = hamSize - 12 + "px";
+
+    groundEl.style.height = groundHeight + "px";
+    game.style.background = backgroundColor;
+  }
+
+  function resetGame() {
+    applyCurrentSettingsToGame();
+
+    velocityY = 0;
+    dinoY = window.innerHeight / 2;
+    score = 0;
+    scoreEl.textContent = "0";
+    messageEl.textContent = "";
+    restartBtn.style.display = "none";
+    isGameOver = false;
+    started = true;
+
+    seeds.forEach(s => s.el.remove());
+    seeds = [];
+
+    clearInterval(seedInterval);
+    seedInterval = setInterval(spawnSeed, currentSpawnRate());
+
+    requestAnimationFrame(update);
+  }
+
+  function currentSpawnRate() {
+    return customMode ? customSpawnRate : levelSettings[chosenLevel].spawn;
+  }
+
+  function restartGame() {
+    resetGame();
+  }
+
+  function stopGame() {
+    isGameOver = true;
+    clearInterval(seedInterval);
+    seeds.forEach(s => s.el.remove());
+    seeds = [];
+  }
+
+  function flap() {
+    if (!started) resetGame();
+    if (isGameOver) return;
+    velocityY = flapStrength;
+  }
+
+  function updateDino() {
+    velocityY += gravity;
+    dinoY += velocityY;
+
+    if (dinoY <= 0 || dinoY >= window.innerHeight - hamSize) {
+      gameOver();
+    }
+
+    dino.style.bottom = dinoY + "px";
+  }
+
+  function spawnSeed() {
+    for (let i = 0; i < seedsPerSpawn; i++) {
+      const seed = document.createElement("div");
+      seed.classList.add("seed");
+      seed.textContent = seedType;
+      seed.style.width = seedSize + "px";
+      seed.style.height = seedSize + "px";
+      seed.style.fontSize = (seedSize - 8) + "px";
+
+      const y = Math.random() * (window.innerHeight - 100);
+      seed.style.top = y + "px";
+      seed.style.left = window.innerWidth + "px";
+
+      game.appendChild(seed);
+      seeds.push({ el: seed, baseY: y, offset: Math.random() * Math.PI * 2 });
+    }
+  }
+
+  function updateSeeds() {
+    wavePhase += 0.05;
+    seeds.forEach((obj, index) => {
+      const seed = obj.el;
+      let x = parseInt(seed.style.left);
+      x -= speed;
+      seed.style.left = x + "px";
+
+      if (movementPattern === "wave") {
+        const amp = 40;
+        const freq = 2;
+        const newY = obj.baseY + Math.sin(wavePhase * freq + obj.offset) * amp;
+        seed.style.top = newY + "px";
+      }
+
+      if (x < -seedSize - 10) {
+        seed.remove();
+        seeds.splice(index, 1);
+        return;
+      }
+
+      const dinoRect = dino.getBoundingClientRect();
+      const seedRect = seed.getBoundingClientRect();
+
+      if (
+        dinoRect.left < seedRect.right &&
+        dinoRect.right > seedRect.left &&
+        dinoRect.top < seedRect.bottom &&
+        dinoRect.bottom > seedRect.top
+      ) {
+        gameOver();
+      }
+    });
+  }
+
+  function updateScore() {
+    score += 0.05;
+    scoreEl.textContent = Math.floor(score);
+  }
+
+  function gameOver() {
+    if (isGameOver) return;
+    isGameOver = true;
+    messageEl.textContent = "Game Over!";
+    restartBtn.style.display = "block";
+    clearInterval(seedInterval);
+  }
+
+  function update() {
+    if (isGameOver) return;
+
+    updateDino();
+    updateSeeds();
+    updateScore();
+
+    requestAnimationFrame(update);
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space" || e.code === "ArrowUp") flap();
+  });
+
+  game.addEventListener("click", flap);
+
+  window.addEventListener("resize", () => {
+    if (!isGameOver) {
+      dinoY = Math.min(dinoY, window.innerHeight - hamSize);
+    }
+  });
+
+  /* ---------- CUSTOM LEVELS / EDITOR ---------- */
+
+  const customLevels = {};
+  let customMode = false;
+  let customSpawnRate = 800;
+
+  const edEmoji = document.getElementById("ed-emoji");
+  const edSeedType = document.getElementById("ed-seed-type");
+  const edBg = document.getElementById("ed-bg");
+  const edSpeed = document.getElementById("ed-speed");
+  const edSpawn = document.getElementById("ed-spawn");
+  const edGravity = document.getElementById("ed-gravity");
+  const edFlap = document.getElementById("ed-flap");
+  const edSeedSize = document.getElementById("ed-seed-size");
+  const edSeedsPer = document.getElementById("ed-seeds-per");
+  const edPattern = document.getElementById("ed-pattern");
+  const edHamSize = document.getElementById("ed-ham-size");
+  const edGroundHeight = document.getElementById("ed-ground-height");
+  const edSlot = document.getElementById("ed-slot");
+  const edPreview = document.getElementById("editor-preview");
+  const edPreviewDino = document.getElementById("editor-preview-dino");
+  const edPreviewGround = document.getElementById("editor-preview-ground");
+
+  function getEditorSettings() {
+    return {
+      emoji: edEmoji.value || "🐹",
+      seedType: edSeedType.value || "🌰",
+      bg: edBg.value || "#000000",
+      speed: clamp(parseFloat(edSpeed.value) || 5, 1, 20),
+      spawn: clamp(parseInt(edSpawn.value) || 800, 200, 2000),
+      gravity: clamp(parseFloat(edGravity.value) || -0.5, -2, 0),
+      flap: clamp(parseFloat(edFlap.value) || 10, 1, 30),
+      seedSize: clamp(parseInt(edSeedSize.value) || 40, 20, 80),
+      seedsPer: clamp(parseInt(edSeedsPer.value) || 1, 1, 5),
+      pattern: edPattern.value || "straight",
+      hamSize: clamp(parseInt(edHamSize.value) || 60, 40, 100),
+      groundHeight: clamp(parseInt(edGroundHeight.value) || 6, 0, 80)
+    };
+  }
+
+  function setEditorSettings(s) {
+    edEmoji.value = s.emoji;
+    edSeedType.value = s.seedType;
+    edBg.value = s.bg;
+    edSpeed.value = s.speed;
+    edSpawn.value = s.spawn;
+    edGravity.value = s.gravity;
+    edFlap.value = s.flap;
+    edSeedSize.value = s.seedSize;
+    edSeedsPer.value = s.seedsPer;
+    edPattern.value = s.pattern;
+    edHamSize.value = s.hamSize;
+    edGroundHeight.value = s.groundHeight;
+    updateEditorPreview();
+  }
+
+  function updateEditorPreview() {
+    const s = getEditorSettings();
+    edPreview.style.background = s.bg;
+    edPreviewDino.textContent = s.emoji;
+    edPreviewDino.style.fontSize = (s.hamSize - 12) + "px";
+    edPreviewGround.style.height = s.groundHeight + "px";
+  }
+
+  edEmoji.addEventListener("input", updateEditorPreview);
+  edSeedType.addEventListener("input", updateEditorPreview);
+  edBg.addEventListener("input", updateEditorPreview);
+  edHamSize.addEventListener("input", updateEditorPreview);
+  edGroundHeight.addEventListener("input", updateEditorPreview);
+
+  function saveCurrentToSlot() {
+    const slot = clamp(parseInt(edSlot.value) || 1, 1, 10);
+    customLevels[slot] = getEditorSettings();
+    alert("Saved to slot " + slot);
+  }
+
+  function loadFromSlot() {
+    const slot = clamp(parseInt(edSlot.value) || 1, 1, 10);
+    if (!customLevels[slot]) {
+      alert("No level saved in slot " + slot);
+      return;
+    }
+    setEditorSettings(customLevels[slot]);
+  }
+
+  function quickLoadSlot(slot) {
+    edSlot.value = slot;
+    if (!customLevels[slot]) {
+      alert("No level saved in slot " + slot);
+      return;
+    }
+    setEditorSettings(customLevels[slot]);
+  }
+
+  function playFromEditor() {
+    const s = getEditorSettings();
+    customMode = true;
+
+    chosenEmoji = s.emoji;
+    seedType = s.seedType;
+    backgroundColor = s.bg;
+    speed = s.speed;
+    customSpawnRate = s.spawn;
+    gravity = s.gravity;
+    flapStrength = s.flap;
+    seedSize = s.seedSize;
+    seedsPerSpawn = s.seedsPer;
+    movementPattern = s.pattern;
+    hamSize = s.hamSize;
+    groundHeight = s.groundHeight;
+
+    hideAllMenus();
+    game.style.display = "block";
+    resetGame();
+  }
+
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  // Start at main menu
+  backToMenu();
+</script>
+
+</body>
+</html>
+
